@@ -33,8 +33,12 @@ The remote page is `remote/page.html` + `remote/sim.js`. After editing them run
 
 ```
 pio run
-pio run -t upload --upload-port /dev/cu.usbserial-XXX
+pio run -t upload --upload-port /dev/cu.usbserial-XXX                 # starts as Joya 2D
+pio run -e tira-suelta -t upload --upload-port /dev/cu.usbserial-XXX  # starts as a loose strip
 ```
+
+The starting shape only applies to a board that has never saved settings;
+after that the remote decides.
 
 Back up the board first:
 

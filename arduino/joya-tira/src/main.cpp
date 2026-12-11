@@ -20,6 +20,13 @@
 #define DATA_PIN D4
 static constexpr uint8_t kDefaultBrightness = 64;
 static constexpr uint16_t kDefaultMilliamps = 1500;
+// Settings for a board that has never saved any (platformio.ini can change them).
+#ifndef JOYA_TIRA_DEFAULT_SHAPE
+#define JOYA_TIRA_DEFAULT_SHAPE kShapeJoya2D
+#endif
+#ifndef JOYA_TIRA_DEFAULT_LEDS
+#define JOYA_TIRA_DEFAULT_LEDS kMaxLeds
+#endif
 static constexpr uint8_t kBroadcastAddress[]{0xff, 0xff, 0xff,
                                              0xff, 0xff, 0xff};
 static const uint8_t kClient = random(6);
@@ -277,7 +284,8 @@ struct Settings {
 };
 static constexpr uint32_t kSettingsMagic = 0x4A4F5954;  // "JOYT"
 static constexpr size_t kNameMax = 20;
-static Settings settings = {kSettingsMagic, {}, kMaxLeds, kShapeJoya2D, 1, kDefaultMilliamps};
+static Settings settings = {kSettingsMagic, {}, JOYA_TIRA_DEFAULT_LEDS, JOYA_TIRA_DEFAULT_SHAPE, 1,
+                            kDefaultMilliamps};
 static uint32_t apRenameAt = 0;  // millis() at which to apply a new name
 
 static bool joinShow() { return settings.join != 0; }
