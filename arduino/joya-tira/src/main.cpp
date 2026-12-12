@@ -4,20 +4,39 @@
 //
 #include <DNSServer.h>
 #include <EEPROM.h>
+#if defined(ARDUINO_ARCH_ESP32)
+#include <ESPmDNS.h>
+#include <WebServer.h>
+#include <WiFi.h>
+using RemoteServer = WebServer;
+#ifndef WL_MAC_ADDR_LENGTH
+#define WL_MAC_ADDR_LENGTH 6  // defined by the ESP8266 core only
+#endif
+#else
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
 #include <ESP8266mDNS.h>
+using RemoteServer = ESP8266WebServer;
+#endif
 #include <ESPNOWPixels.h>
 #include <WifiEspNow.h>
 
 #include "gradientPalettes.h"
 #include "remote_page.h"
 
-// Joya Tira: the Joya Badge firmware for ESP8266 boards (D1 mini style) with
-// a WS2812B strip of up to kMaxLeds LEDs on D4. The LED count, the shape, the
-// power limit and whether to join the show around are set from the remote and
-// kept in EEPROM, so one build serves every board.
+// Joya Tira: the Joya Badge firmware for ESP8266 boards (D1 mini style, data
+// on D4) and ESP32 boards such as the ESP32-S3 mini (data on the GPIO set by
+// JOYA_TIRA_DATA_PIN in platformio.ini), with a WS2812B strip of up to
+// kMaxLeds LEDs. The LED count, the shape, the power limit and whether to join
+// the show around are set from the remote and kept in EEPROM, so one build
+// serves every board of a kind.
+#if defined(JOYA_TIRA_DATA_PIN)
+#define DATA_PIN JOYA_TIRA_DATA_PIN
+#elif defined(ARDUINO_ARCH_ESP32)
+#error "Set -DJOYA_TIRA_DATA_PIN=<GPIO> in platformio.ini for ESP32 boards"
+#else
 #define DATA_PIN D4
+#endif
 static constexpr uint8_t kDefaultBrightness = 64;
 static constexpr uint16_t kDefaultMilliamps = 1500;
 // Settings for a board that has never saved any (platformio.ini can change them).
@@ -266,7 +285,7 @@ static void sendMillisMsg() {
 // Web remote on the badge's own WiFi: http://joya.local/ (mDNS for iPhone and
 // Mac; the wildcard DNS below answers it for Android) or http://192.168.4.1/
 // ---------------------------------------------------------------------------
-static ESP8266WebServer server(80);
+static RemoteServer server(80);
 static DNSServer dns;
 static const IPAddress kApIp(192, 168, 4, 1);
 static constexpr const char* kHostname = "joya";
@@ -458,7 +477,11 @@ static void setupRemote() {
   server.on("/api/set", handleSet);
   server.onNotFound(handleNotFound);
   server.begin();
+#if defined(ARDUINO_ARCH_ESP32)
+  if (MDNS.begin(kHostname)) MDNS.addService("http", "tcp", 80);
+#else
   if (MDNS.begin(kHostname, kApIp)) MDNS.addService("http", "tcp", 80);
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -478,7 +501,9 @@ void setup() {
 
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP_STA);
+#if !defined(ARDUINO_ARCH_ESP32)
   WiFi.setAutoConnect(false);
+#endif
   WiFi.setAutoReconnect(false);
   WiFi.macAddress(my_mac);
   WiFi.macAddress(millis_mac);
@@ -512,7 +537,9 @@ static void updatePalette() {
 void loop() {
   dns.processNextRequest();
   server.handleClient();
+#if !defined(ARDUINO_ARCH_ESP32)
   MDNS.update();
+#endif
   if (apRenameAt && static_cast<int32_t>(millis() - apRenameAt) >= 0) {
     apRenameAt = 0;
     WiFi.softAP(ssid.c_str(), nullptr, kChannel, false, 4);
