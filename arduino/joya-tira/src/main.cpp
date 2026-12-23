@@ -282,12 +282,16 @@ static void sendMillisMsg() {
 }
 
 // ---------------------------------------------------------------------------
-// Web remote on the badge's own WiFi: http://joya.local/ (mDNS for iPhone and
-// Mac; the wildcard DNS below answers it for Android) or http://192.168.4.1/
+// Web remote on the board's own WiFi. The wildcard DNS sends the phone's
+// connectivity check to the remote, so it opens by itself on connecting. By
+// hand: http://4.3.2.1/ or http://joya.local/ (mDNS for iPhone and Mac, the
+// wildcard DNS for Android). The address is outside the private ranges on
+// purpose: some Android phones do not open a portal that resolves to one.
+// Every board uses the same address, each on its own WiFi.
 // ---------------------------------------------------------------------------
 static RemoteServer server(80);
 static DNSServer dns;
-static const IPAddress kApIp(192, 168, 4, 1);
+static const IPAddress kApIp(4, 3, 2, 1);
 static constexpr const char* kHostname = "joya";
 static String ssid;  // the badge's name, also its WiFi name
 
@@ -457,6 +461,7 @@ static void handleNotFound() {
   // the remote.
   if (server.hostHeader() != kApIp.toString()) {
     server.sendHeader("Location", String("http://") + kApIp.toString() + "/", true);
+    server.sendHeader("Cache-Control", "no-store");
     server.send(302, "text/plain", "");
     return;
   }
@@ -521,7 +526,7 @@ void setup() {
   Serial.println(WiFi.channel());
   Serial.print("Remote: join \"");
   Serial.print(ssid);
-  Serial.println("\" and open http://joya.local/ (or http://192.168.4.1/)");
+  Serial.println("\" and open http://4.3.2.1/ (or http://joya.local/)");
 
   WifiEspNow.onReceive(handleMessage, nullptr);
   WifiEspNow.begin();

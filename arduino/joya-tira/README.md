@@ -31,8 +31,9 @@ What is different from `joya-badge`:
 - **Power limit** in mA from the remote (default 1500), for FastLED's limiter.
 - No MODE button and no battery sense. Serial at 115200 (over the native USB
   on the S3).
-- WiFi name `Joya Tira XXXX` until renamed; remote at http://joya.local/ or
-  http://192.168.4.1/.
+- WiFi name `Joya Tira XXXX` until renamed; the remote opens by itself
+  on connecting (captive portal). By hand: http://4.3.2.1/ or
+  http://joya.local/.
 
 Clock sync with the `joya-totems-gw` gateway and streamed pixel frames work as in
 `joya-badge`.

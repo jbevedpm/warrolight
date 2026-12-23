@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .num input{width:90px;font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
 .btn{font:inherit;font-size:13px;font-weight:600;color:var(--accent-fg);background:var(--accent);border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
 </style></head><body><div class="wrap" id="app">
-<div class="head"><div><h1 id="title">Joya Tira</h1><div class="sub" id="who">joya.local</div></div>
+<div class="head"><div><h1 id="title">Joya Tira</h1><div class="sub" id="who">4.3.2.1</div></div>
 <button class="sw" id="power" role="switch" aria-checked="true" aria-label="Encendida"></button></div>
 <div class="stage"><canvas id="main" width="600" height="475" aria-label="Vista del efecto actual"></canvas>
 <div class="bar"><span><b id="sEff">—</b></span><span id="sPal">—</span></div></div>
@@ -87,7 +87,7 @@ function sync(s){S=s;const map=(s.map&&s.shape===1)?'badge':'strip';const lay=s.
  if(map!==M.mapping){M.mapping=map;minis=EFFECTS.map(e=>new Sim(e.key,map));stage.set(stage.key,map)}
  if(stage.key!==EFFECTS[s.effect].key)stage.set(EFFECTS[s.effect].key,map);
  M.effect=s.effect;M.palIdx=s.pal;M.speed=s.speed/100;M.bri=s.bri;M.power=!!s.power;
- $('title').textContent=s.name;$('who').textContent='joya.local · '+(s.auto?'auto':'manual')+(s.join?' · en el show':' · sola');
+ $('title').textContent=s.name;$('who').textContent='4.3.2.1 · '+(s.auto?'auto':'manual')+(s.join?' · en el show':' · sola');
  eff.querySelectorAll('.eff').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===s.effect)));
  pals.querySelectorAll('.pal').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s.pal)));
  const sel=pals.querySelector('[aria-pressed=true]');if(sel&&s.auto)sel.scrollIntoView({block:'nearest',inline:'nearest'});
