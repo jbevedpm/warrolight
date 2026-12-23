@@ -341,6 +341,39 @@ static void saveSettings() {
   EEPROM.commit();
 }
 
+// Saves the board's name, which is also its WiFi name. The WiFi restarts with
+// it a moment later, after the reply to the remote has gone out.
+static bool setName(String name) {
+  name.trim();
+  if (!validName(name)) return false;
+  if (name == settings.name) return true;
+  memset(settings.name, 0, sizeof settings.name);
+  strncpy(settings.name, name.c_str(), sizeof(settings.name) - 1);
+  saveSettings();
+  if (name != ssid) apRenameAt = millis() + 500;
+  ssid = name;
+  Serial.printf("Name saved: \"%s\" (WiFi restarts with it)\n", ssid.c_str());
+  return true;
+}
+
+// "name=Joya Bike 01" and a newline over USB names the board, so a batch can
+// be numbered while flashing (see provision.py).
+static void readSerialCommand() {
+  static String line;
+  while (Serial.available()) {
+    const char c = Serial.read();
+    if (c != '\n' && c != '\r') {
+      if (line.length() < 64) line += c;
+      continue;
+    }
+    if (line.startsWith("name=")) {
+      Serial.printf("Name %s: \"%s\"\n", setName(line.substring(5)) ? "is" : "rejected",
+                    ssid.c_str());
+    }
+    line = "";
+  }
+}
+
 static void applyLayout() {
   effectsInit(static_cast<Shape>(settings.shape), settings.numLeds);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, settings.milliamps);
@@ -441,16 +474,7 @@ static void handleSet() {
                   settings.milliamps);
   }
   if (server.hasArg("name")) {
-    String name = server.arg("name");
-    name.trim();
-    if (validName(name) && name != ssid) {
-      memset(settings.name, 0, sizeof settings.name);
-      strncpy(settings.name, name.c_str(), sizeof(settings.name) - 1);
-      saveSettings();
-      ssid = name;
-      apRenameAt = millis() + 500;  // after this reply has gone out
-      Serial.printf("Name saved: \"%s\" (WiFi restarts with it)\n", ssid.c_str());
-    }
+    setName(server.arg("name"));
   }
   if (changed) commitState(before, "remote");
   sendStateJson();
@@ -540,6 +564,7 @@ static void updatePalette() {
 }
 
 void loop() {
+  readSerialCommand();
   dns.processNextRequest();
   server.handleClient();
 #if !defined(ARDUINO_ARCH_ESP32)

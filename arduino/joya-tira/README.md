@@ -57,6 +57,12 @@ Without PlatformIO, a prebuilt image for the S3 can go in at offset 0 with
 `esptool --chip esp32s3 --port /dev/cu.usbmodemXXX write-flash 0x0 joya-tira-s3-merged.bin`
 or from https://espressif.github.io/esptool-js/ in Chrome.
 
+To number a batch, `provision.py` flashes the S3 on the USB, names it
+`Joya Bike NN` with the next free number and records number and MAC in a CSV. A
+board already in the CSV keeps its number, and only its app is updated, so its
+saved settings stay. Any board also takes `name=Joya Bike 01` and a newline over
+serial.
+
 ESP8266:
 
 ```
