@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Joya</string>
+    <string name="widget_full">Joya: control</string>
+    <string name="widget_mini">Joya: prender y cambiar</string>
+    <string name="widget_desc">Maneja una Joya desde la pantalla de inicio</string>
+    <color name="bg">#0D0E12</color>
+    <color name="panel">#1B1C22</color>
+    <color name="panel2">#2B2D36</color>
+    <color name="fg">#E8E8EC</color>
+    <color name="muted">#9A9CA6</color>
+    <color name="accent">#8C8EF7</color>
+    <color name="on_accent">#0F1020</color>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <style name="Quick" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+    <style name="Dialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <style name="WBtn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/w_btn</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/fg</item>
+    </style>
+</resources>

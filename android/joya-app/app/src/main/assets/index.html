@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Joya</title>
+<style>
+:root{--bg:#0d0e12;--panel:#1b1c22;--panel2:#23252d;--fg:#e8e8ec;--muted:#9a9ca6;--line:#2b2d36;--accent:#8c8ef7;--accent-fg:#0f1020;--stage:#07080b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,Roboto,sans-serif;padding:14px 16px 40px;-webkit-user-select:none;user-select:none}
+.wrap{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.head{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.who{flex:1;min-width:0;background:none;border:0;text-align:left;padding:4px 0}
+.who b{display:block;font-size:20px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{color:var(--muted);font-size:13px}
+.pw{width:52px;height:52px;border-radius:50%;border:0;background:var(--panel2);display:grid;place-items:center;flex:none}
+.pw[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
+.pw svg{width:26px;height:26px;fill:currentColor}
+.stage{background:var(--stage);border-radius:18px;padding:10px}
+.stage canvas{width:100%;display:block}
+.lab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.lab b{color:var(--fg);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.two{grid-template-columns:1fr 1fr}
+.eff{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:6px 6px 8px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.eff canvas{width:100%;aspect-ratio:150/119;border-radius:9px;background:var(--stage)}
+.on{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}
+.pals{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px;margin:0 -3px}
+.pal{flex:none;width:54px;height:40px;border-radius:10px;border:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;text-align:left}
+.row small{display:block;color:var(--muted);font-size:12.5px}
+.sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+[aria-checked=true] .sw{background:var(--accent)}[aria-checked=true] .sw::after{transform:translateX(18px)}
+.stack{display:flex;flex-direction:column;gap:8px}
+#home{gap:14px}
+.big{border:0;border-radius:14px;background:var(--accent);color:var(--accent-fg);font-weight:650;padding:15px;width:100%}
+.big:disabled{opacity:.6}
+.alt{background:var(--panel2);color:var(--fg)}
+.dropb{padding:22px;font-size:18px;touch-action:none}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.off .dim{opacity:.4;pointer-events:none}
+.f{display:flex;gap:10px;align-items:center}.f label{flex:1;font-size:14px}
+.f input{width:104px;font:inherit;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;user-select:text;-webkit-user-select:text}
+.f input[type=text]{flex:1;width:auto;min-width:0}
+#nmOk{width:auto;padding:10px 14px}
+summary{padding:6px 0;color:var(--muted);cursor:pointer}
+.cfg{gap:12px;padding-top:8px}
+.prog{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:13px 10px;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.gem{width:112px;margin:26px auto 4px;display:block;fill:var(--accent)}
+h1{font-size:22px;text-align:center;margin:0}
+#toast{position:fixed;left:16px;right:16px;bottom:18px;background:#3a2226;color:#ffdcdc;border-radius:14px;padding:13px 15px;z-index:9;max-width:460px;margin:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+</style></head><body>
+
+<section id="home" class="wrap">
+  <svg class="gem" viewBox="218 70 150 118" aria-hidden="true"><path d="M 253.679688 93.761719 L 249.820312 91.945312 L 248.625 88.84375 L 245.296875 80.199219 L 241.964844 88.84375 L 240.769531 91.945312 L 236.910156 93.761719 L 229.082031 97.445312 L 237.230469 100.351562 L 240.515625 101.523438 L 241.984375 105.183594 L 245.296875 113.441406 L 248.609375 105.183594 L 250.078125 101.523438 L 253.359375 100.351562 L 261.511719 97.445312 Z M 253.679688 93.761719  M 278.570312 152.816406 L 274.121094 154.402344 L 272.132812 159.367188 L 267.640625 170.558594 L 263.148438 159.367188 L 261.152344 154.402344 L 256.707031 152.816406 L 245.65625 148.875 L 256.269531 143.878906 L 261.5 141.414062 L 263.121094 137.207031 L 267.640625 125.488281 L 272.15625 137.207031 L 273.773438 141.414062 L 279.007812 143.878906 L 289.625 148.875 Z M 293.355469 74.910156 L 222.832031 145.429688 L 261.558594 184.160156 L 325.148438 184.160156 L 363.875 145.429688 Z M 293.355469 74.910156 "/></svg>
+  <h1 id="homeTitle">Buscando…</h1>
+  <p class="hint" id="homeHint" style="text-align:center"></p>
+  <button class="big" id="near">Buscar Joyas cerca</button>
+  <button class="big alt" id="back" hidden>Volver al control</button>
+  <div id="knownBox"><div class="lab"><span>Tus Joyas</span></div><div class="stack" id="known"></div></div>
+  <div class="stack">
+    <div class="lab" style="margin:8px 0 0"><span>Joya grande y Joya 2D (warrolight)</span></div>
+    <button class="row" id="wifi"><span>Elegir el WiFi<small>Conectate al WiFi de la Joya, por ejemplo joyalights</small></span></button>
+    <button class="row" id="scan"><span>Buscar la computadora en este WiFi<small>Revisa la red hasta encontrar warrolight, tarda unos segundos</small></span></button>
+  </div>
+  <button class="row" id="demo"><span>Probar sin ninguna Joya<small>Una demo para mirar los efectos</small></span></button>
+</section>
+
+<section id="ctl" hidden class="wrap">
+  <div class="head"><button class="who" id="who"><b id="name"></b><span id="sub"></span></button>
+  <button class="pw" id="power" aria-label="Prender o apagar"><svg viewBox="0 0 24 24"><path d="M13 3h-2v10h2V3zm4.83 2.17-1.42 1.42A6.92 6.92 0 0 1 19 12a7 7 0 1 1-11.42-5.42L6.17 5.17A8.93 8.93 0 0 0 3 12a9 9 0 1 0 14.83-6.83z"/></svg></button></div>
+
+  <div id="board" class="wrap">
+    <div class="stage"><canvas id="main" width="600" height="475"></canvas></div>
+    <div class="dim"><div class="lab"><span>Brillo</span><b id="lBri"></b></div><input type="range" id="bri" min="4" max="255" aria-label="Brillo"></div>
+    <div class="dim"><div class="lab"><span>Efecto</span><b id="lEff"></b></div><div class="grid" id="effects"></div></div>
+    <div class="dim"><div class="lab"><span>Paleta</span><b id="lPal"></b></div><div class="pals" id="pals"></div></div>
+    <div class="dim"><div class="lab"><span>Velocidad</span><b id="lSpd"></b></div><input type="range" id="speed" min="25" max="300" aria-label="Velocidad"></div>
+    <div class="stack">
+      <button class="row" role="switch" id="auto"><span>Ciclo automático<small>Cambia solo de efecto y de paleta</small></span><i class="sw"></i></button>
+      <button class="row" role="switch" id="join"><span>Unirse al show<small>Los cambios van y vienen con las Joyas que estén cerca</small></span><i class="sw"></i></button>
+      <button class="row" role="switch" id="map"><span>Seguir la forma<small>Apagado: el efecto corre a lo largo de la tira</small></span><i class="sw"></i></button>
+    </div>
+    <details id="cfg"><summary>Ajustes de esta Joya</summary><div class="stack cfg">
+      <div class="f"><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="Nombre"><button class="big alt" id="nmOk">Cambiar nombre</button></div>
+      <p class="hint">El nombre también es el nombre de su WiFi. Al cambiarlo, la Joya corta y hay que volver a conectarse.</p>
+      <div id="tiraCfg" class="stack cfg">
+        <button class="row" role="switch" id="shape"><span>Tiene forma de Joya 2D<small>Apagado: es una tira suelta</small></span><i class="sw"></i></button>
+        <div class="f"><label for="leds">Cantidad de LEDs</label><input type="number" id="leds" min="1" max="300" inputmode="numeric"></div>
+        <div class="f"><label for="ma">Corriente máxima (mA)</label><input type="number" id="ma" min="100" max="10000" step="100" inputmode="numeric"></div>
+        <p class="hint">Con powerbank por USB-C, no pases de 1000 mA.</p>
+        <button class="big alt" id="cfgOk">Guardar LEDs y corriente</button>
+      </div></div></details>
+  </div>
+
+  <div id="show" class="wrap">
+    <div><div class="lab"><span>Brillo</span><b id="lSBri"></b></div><input type="range" id="sbri" min="0" max="100" aria-label="Brillo"></div>
+    <button class="big dropb" id="drop">Drop</button>
+    <button class="row" role="switch" id="even"><span>Brillo parejo<small>Todos los efectos dan la misma luz</small></span><i class="sw"></i></button>
+    <div><div class="lab"><span>Efecto</span><b id="lProg"></b></div>
+    <p class="hint" id="favHint" style="margin-bottom:8px">Mantené apretado un efecto para marcarlo como favorito.</p>
+    <div class="grid two" id="progs"></div></div>
+    <button class="big alt" id="full">Abrir el control completo</button>
+  </div>
+</section>
+<div id="toast" hidden role="status"></div>
+<script src="sims.js"></script><script src="app.js"></script></body></html>
