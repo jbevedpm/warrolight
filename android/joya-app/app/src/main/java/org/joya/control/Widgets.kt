@@ -81,7 +81,7 @@ object Widgets {
 
     private fun RemoteViews.paint(view: Int, on: Boolean) {
         setInt(view, "setBackgroundResource", if (on) R.drawable.w_on else R.drawable.w_btn)
-        setInt(view, "setColorFilter", if (on) 0xFF0F1020.toInt() else 0xFFE8E8EC.toInt())
+        setInt(view, "setColorFilter", if (on) 0xFF0C0C0C.toInt() else 0xFFEDEDED.toInt())
     }
 
     private fun open(context: Context) = PendingIntent.getActivity(

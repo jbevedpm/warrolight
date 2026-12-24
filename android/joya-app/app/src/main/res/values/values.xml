@@ -4,13 +4,13 @@
     <string name="widget_full">Joya: control</string>
     <string name="widget_mini">Joya: prender y cambiar</string>
     <string name="widget_desc">Maneja una Joya desde la pantalla de inicio</string>
-    <color name="bg">#0D0E12</color>
-    <color name="panel">#1B1C22</color>
-    <color name="panel2">#2B2D36</color>
-    <color name="fg">#E8E8EC</color>
-    <color name="muted">#9A9CA6</color>
-    <color name="accent">#8C8EF7</color>
-    <color name="on_accent">#0F1020</color>
+    <color name="bg">#0C0C0C</color>
+    <color name="panel">#181818</color>
+    <color name="panel2">#2A2A2A</color>
+    <color name="fg">#EDEDED</color>
+    <color name="muted">#9C9C9C</color>
+    <color name="accent">#F2F2F2</color>
+    <color name="on_accent">#0C0C0C</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>

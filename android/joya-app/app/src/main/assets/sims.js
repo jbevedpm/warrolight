@@ -224,12 +224,12 @@ class Sim{constructor(key,variant){this.L=Array.from({length:N},black);this.set(
 const disp=(v,bri)=>Math.pow(Math.min(1,v/255*bri/32),1/2.2);
 function drawBadge(cv,L,o){const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const s=Math.min(W/80,H/64);const ox=(W-75*s)/2,oy=(H-59.3*s)/2;
   const P=p=>[ox+p[0]*s,oy+p[1]*s];ctx.clearRect(0,0,W,H);
-  ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='#15161c';ctx.fill();
+  ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='#161616';ctx.fill();
   if(!o.simple){ctx.lineWidth=Math.max(1,s*0.25);ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.beginPath();for(const [a,b] of FACET_EDGES){const [x1,y1]=P(LEDMM[a]),[x2,y2]=P(LEDMM[b]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,0.11)';ctx.beginPath();for(let i=0;i<10;i++){const [x1,y1]=P(LEDMM[RIM[i]]),[x2,y2]=P(LEDMM[RIM[(i+1)%10]]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}ctx.stroke()}
-  ctx.lineWidth=Math.max(1,s*0.35);ctx.strokeStyle='#363947';ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke();
+  ctx.lineWidth=Math.max(1,s*0.35);ctx.strokeStyle='#3a3a3a';ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke();
   const cols=L.map(c=>{const r=disp(c[0],o.bri),g=disp(c[1],o.bri),b=disp(c[2],o.bri);return [Math.round(r*255),Math.round(g*255),Math.round(b*255),Math.max(r,g,b)]});
-  for(let i=0;i<N;i++){const [x,y]=P(LEDMM[i]);const h=2.5*s;ctx.fillStyle='#24262e';ctx.beginPath();ctx.roundRect(x-h,y-h,2*h,2*h,s*0.6);ctx.fill()}
+  for(let i=0;i<N;i++){const [x,y]=P(LEDMM[i]);const h=2.5*s;ctx.fillStyle='#262626';ctx.beginPath();ctx.roundRect(x-h,y-h,2*h,2*h,s*0.6);ctx.fill()}
   if(o.bloom&&!o.simple){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<N;i++){const c=cols[i];if(c[3]<0.02)continue;const [x,y]=P(LEDMM[i]);const R=15*s;
     const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${0.55*c[3]})`);g.addColorStop(0.35,`rgba(${c[0]},${c[1]},${c[2]},${0.18*c[3]})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill()}ctx.restore()}
@@ -471,13 +471,13 @@ class Sim{constructor(key,variant){this.L=Array.from({length:N},black);this.set(
 const disp=(v,bri)=>Math.pow(Math.min(1,v/255*bri/32),1/2.2);
 function drawBadge(cv,L,o){const ctx=cv.getContext('2d');const W=cv.width,H=cv.height;const s=Math.min(W/80,H/64);const ox=(W-75*s)/2,oy=(H-56*s)/2;
   const P=p=>[ox+p[0]*s,oy+p[1]*s];ctx.clearRect(0,0,W,H);
-  ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='#15161c';ctx.fill();
+  ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='#161616';ctx.fill();
   if(!o.simple){ctx.lineWidth=Math.max(1,s*0.25);ctx.strokeStyle='rgba(255,255,255,0.07)';ctx.beginPath();for(const [a,b] of FACET_EDGES){const [x1,y1]=P(LEDMM[a]),[x2,y2]=P(LEDMM[b]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,0.11)';ctx.beginPath();for(let i=0;i+1<N;i++){const [x1,y1]=P(LEDMM[i]),[x2,y2]=P(LEDMM[i+1]);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}ctx.stroke()}
-  ctx.lineWidth=Math.max(1,s*0.35);ctx.strokeStyle='#363947';ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke();
+  ctx.lineWidth=Math.max(1,s*0.35);ctx.strokeStyle='#3a3a3a';ctx.beginPath();OUTLINE.forEach((p,i)=>{const [x,y]=P(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke();
   const cols=L.map(c=>{const r=disp(c[0],o.bri),g=disp(c[1],o.bri),b=disp(c[2],o.bri);return [Math.round(r*255),Math.round(g*255),Math.round(b*255),Math.max(r,g,b)]});
   const sp=N>1?Math.hypot(LEDMM[1][0]-LEDMM[0][0],LEDMM[1][1]-LEDMM[0][1]):5;const dot=Math.max(0.35,Math.min(2.2,sp*0.55));
-  if(N<=40)for(let i=0;i<N;i++){const [x,y]=P(LEDMM[i]);const h=2.5*s;ctx.fillStyle='#24262e';ctx.beginPath();ctx.roundRect(x-h,y-h,2*h,2*h,s*0.6);ctx.fill()}
+  if(N<=40)for(let i=0;i<N;i++){const [x,y]=P(LEDMM[i]);const h=2.5*s;ctx.fillStyle='#262626';ctx.beginPath();ctx.roundRect(x-h,y-h,2*h,2*h,s*0.6);ctx.fill()}
   if(o.bloom&&!o.simple&&N<=60){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<N;i++){const c=cols[i];if(c[3]<0.02)continue;const [x,y]=P(LEDMM[i]);const R=15*s;
     const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${0.55*c[3]})`);g.addColorStop(0.35,`rgba(${c[0]},${c[1]},${c[2]},${0.18*c[3]})`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill()}ctx.restore()}
