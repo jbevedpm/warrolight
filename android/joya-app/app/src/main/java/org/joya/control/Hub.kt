@@ -1,7 +1,11 @@
 package org.joya.control
 
 import android.annotation.SuppressLint
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
@@ -11,6 +15,8 @@ import android.net.wifi.WifiNetworkSpecifier
 import android.os.Handler
 import android.os.Looper
 import android.os.PatternMatcher
+import android.os.SystemClock
+import android.util.Log
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import org.json.JSONArray
@@ -35,7 +41,12 @@ object Hub {
     private val pool: ExecutorService = Executors.newCachedThreadPool()
 
     /** One at a time: commands, probes. */
-    val worker: ExecutorService = Executors.newSingleThreadExecutor()
+    private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+
+    /** Runs `job` on the worker. A surprise in there is logged, it does not close the app. */
+    fun work(job: () -> Unit) = worker.execute {
+        try { job() } catch (e: Exception) { Log.w("Joya", "worker", e) }
+    }
 
     @Volatile var current: Joya? = null
         private set
@@ -67,7 +78,7 @@ object Hub {
 
     /**
      * The Joya on the WiFi the phone is on, or null. With `name`, only that one.
-     * Blocking: call it on `worker`.
+     * Blocking: call it inside `work`.
      */
     fun find(name: String? = null): Joya? {
         val before = current
@@ -188,7 +199,7 @@ object Hub {
             }
         }
         held = callback
-        cm.requestNetwork(request, callback, main, 60_000)
+        cm.requestNetwork(request, callback, main, 90_000)
     }
 
     /** Leaves the WiFi joined with `join`; the phone goes back to its usual one. */
@@ -197,15 +208,20 @@ object Hub {
         held = null
     }
 
-    private val leave = Runnable { release() }
-
-    /** After a widget tap: stays five minutes for the next ones, then gives the phone its usual WiFi back. */
-    fun releaseSoon() {
-        keep()
-        main.postDelayed(leave, 5 * 60_000)
+    // An alarm and not a Handler: Android freezes an app that is off screen, and
+    // a frozen app would never give the WiFi back.
+    private val alarms by lazy { app.getSystemService(AlarmManager::class.java) }
+    private val leave by lazy {
+        PendingIntent.getBroadcast(app, 0, Intent(app, LeaveReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
     }
 
-    fun keep() = main.removeCallbacks(leave)
+    /** Off screen: stays about five minutes in case of more taps, then gives the phone its usual WiFi back. */
+    fun releaseSoon() {
+        if (held == null) return
+        alarms.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 5 * 60_000, leave)
+    }
+
+    fun keep() = alarms.cancel(leave)
 
     val joined: Boolean get() = held != null
 
@@ -231,9 +247,24 @@ object Hub {
         Widgets.update(app)
     }
 
+    /** A board has a new name: its old one goes, and its widgets follow it. */
+    fun renamed(old: String, new: String) {
+        val widgets = prefs.all.filter { it.key.startsWith("widget") && it.value == old }.keys
+        prefs.edit().apply { widgets.forEach { putString(it, new) } }.apply()
+        forget(old)
+    }
+
     private fun savedShows() = known().filter { it.getString("kind") == "show" }.map { it.getString("host") }
 
     /** The Joya a widget is tied to, or null for "the one at hand". */
     fun widgetTarget(id: Int): String? = prefs.getString("widget$id", null)
     fun setWidgetTarget(id: Int, name: String?) = prefs.edit().putString("widget$id", name).apply()
+}
+
+/** The alarm set by Hub.releaseSoon. */
+class LeaveReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Hub.init(context)
+        if (!MainActivity.visible) Hub.release()
+    }
 }

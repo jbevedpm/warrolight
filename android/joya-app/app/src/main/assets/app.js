@@ -19,12 +19,12 @@ window.onNative = (m) => {
   if (m.event === 'error') { busy = ''; toast(m.text); render(); return; }
   if (m.event !== 'state') return;
   known = m.known; wifi = m.wifi;
-  if (demo) { if (home) render(); return; }
-  if (busy && busy !== 'search' && !m.joya) return; // still joining
-  const was = S && S.name;
+  if (demo) return;
+  if (busy && !m.done) return; // news from before the answer
+  const was = S && S.name, asked = busy; // an error has already cleared it
   busy = '';
   S = m.joya;
-  if (!S) home = true; else if (S.name !== was) home = false;
+  if (!S) home = true; else if (asked || S.name !== was) home = false;
   render();
 };
 
@@ -107,6 +107,7 @@ requestAnimationFrame(draw);
 const check = (id, on) => $(id).setAttribute('aria-checked', String(!!on));
 const slide = (id, v) => { if (dragging !== id) $(id).value = v; };
 function render() {
+  if ($('home').hidden === home) scrollTo(0, 0); // each screen starts at its top
   $('home').hidden = !home; $('ctl').hidden = home;
   if (home) return renderHome();
   $('name').textContent = S.name;
@@ -172,7 +173,8 @@ function renderHome() {
   $('homeTitle').textContent = { search: 'Buscando…', join: 'Conectando…', scan: 'Revisando la red…' }[busy] || (S ? 'Elegí una Joya' : 'No hay ninguna Joya conectada');
   $('homeHint').textContent = busy === 'join' ? 'Si Android te pregunta, elegí la Joya y tocá Conectar.'
     : 'Prendé la Joya y acercate. El celu se conecta al WiFi de una por vez.';
-  $('back').hidden = !S; $('near').disabled = busy === 'join' || busy === 'scan';
+  $('back').hidden = !S; // Android's own window covers it while it asks. If that is gone, let people try again.
+  $('near').disabled = busy === 'scan' || (busy === 'join' && Date.now() - waitFrom < 4000);
   $('scan').hidden = !wifi;
   $('knownBox').hidden = !known.length;
   const here = S && !demo ? S.name : '';
@@ -187,25 +189,25 @@ function renderHome() {
     hold(b, 900, () => { ask('forget', { name: k.name }); toast(`Saqué ${k.name} de la lista.`); }, () => {
       if (here === k.name) { home = false; render(); return; }
       leaveDemo();
-      if (k.kind === 'show') { wait('search'); ask('search'); } else { wait('join'); ask('join', { name: k.name }); }
+      if (k.kind === 'show') { wait('search'); ask('show', { name: k.name }); } else { wait('join'); ask('join', { name: k.name }); }
     });
     return b;
   }));
 }
-let waitTimer;
+let waitTimer, waitFrom = 0;
 function wait(what) {
-  busy = what; render(); clearTimeout(waitTimer);
-  waitTimer = setTimeout(() => { if (busy === what) { busy = ''; render(); } }, 60000);
+  busy = what; waitFrom = Date.now(); render(); setTimeout(render, 4100); clearTimeout(waitTimer);
+  waitTimer = setTimeout(() => { if (busy === what) { busy = ''; render(); } }, 120000);
 }
 function leaveDemo() { if (demo) { demo = false; S = null; } }
 
 // --- touch -------------------------------------------------------------------------
-$('who').onclick = () => { home = true; render(); scrollTo(0, 0); };
+$('who').onclick = () => { leaveDemo(); home = true; render(); };
 $('back').onclick = () => { home = false; render(); };
 $('near').onclick = () => { leaveDemo(); wait('join'); ask('join'); };
 $('wifi').onclick = () => { leaveDemo(); render(); ask('wifi'); };
 $('scan').onclick = () => { leaveDemo(); wait('scan'); ask('scan'); };
-$('demo').onclick = () => { demo = true; S = Object.assign({}, DEMO); home = false; render(); scrollTo(0, 0); };
+$('demo').onclick = () => { demo = true; S = Object.assign({}, DEMO); home = false; render(); };
 $('power').onclick = () => { ask('tick'); set('power', S.power ? 0 : 1); };
 $('auto').onclick = () => set('auto', S.auto ? 0 : 1);
 $('join').onclick = () => set(syncKey(), S[syncKey()] ? 0 : 1);
@@ -213,9 +215,15 @@ $('map').onclick = () => set('map', S.map ? 0 : 1);
 $('shape').onclick = () => set('shape', S.shape === 1 ? 0 : 1);
 $('even').onclick = () => { S.even = !S.even; render(); ask('set', { key: 'even', value: S.even ? '1' : '0' }); };
 $('full').onclick = () => ask('remote');
-$('nmOk').onclick = () => { const v = $('nm').value.trim(); if (v && v !== S.name) { $('cfg').open = false; set('name', v); } };
+$('nmOk').onclick = () => { 
+  const v = $('nm').value.trim();
+  if (!v || v === S.name) return;
+  // The boards take plain letters only, and turn the rest down without a word.
+  if (!/^[ -~]{1,20}$/.test(v) || /["\\]/.test(v)) return toast('El nombre va sin acentos, ñ ni comillas, hasta 20 letras.');
+  $('cfg').open = false; set('name', v);
+};
 $('cfgOk').onclick = () => {
-  const n = +$('leds').value, ma = +$('ma').value, max = S.max || 300;
+  const n = Math.round($('leds').value), ma = Math.round($('ma').value), max = S.max || 300;
   if (!(n >= 1 && n <= max) || !(ma >= 100 && ma <= 10000)) return toast(`Revisá los números: LEDs de 1 a ${max}, corriente de 100 a 10000 mA.`);
   set('leds', n); set('ma', ma); $('cfg').open = false;
 };

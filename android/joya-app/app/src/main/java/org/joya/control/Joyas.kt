@@ -70,7 +70,10 @@ class Board(private val http: OkHttpClient, private val host: String, private va
     }
 
     override fun set(key: String, value: String): JSONObject {
-        raw = call(http, host, "set", mapOf(key to value)) ?: throw IOException("$host no contesta como una Joya")
+        val args = mapOf(key to value)
+        // Values are absolute, so asking again after a lost answer is safe.
+        val answer = try { call(http, host, "set", args) } catch (_: IOException) { call(http, host, "set", args) }
+        raw = answer ?: throw IOException("$host no contesta como una Joya")
         return state()
     }
 

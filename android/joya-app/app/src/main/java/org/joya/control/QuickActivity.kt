@@ -53,9 +53,9 @@ class QuickActivity : Activity() {
         val label = fixed ?: last?.getString("name") ?: "la Joya"
         main.removeCallbacksAndMessages(null)
         main.postDelayed({ say("Buscando $label…") }, 700)
-        Hub.worker.execute {
+        Hub.work {
             val joya = Hub.find(fixed)
-            if (joya != null) return@execute act(joya, action, mine)
+            if (joya != null) return@work act(joya, action, mine)
             main.post {
                 if (mine != tap || isFinishing) return@post
                 if (last == null || last.getString("kind") == "show") {
@@ -65,7 +65,7 @@ class QuickActivity : Activity() {
                 Hub.join(last.getString("name")) { ok ->
                     if (mine != tap) return@join
                     if (!ok) return@join fail("No pude conectar con ${last.getString("name")}. ¿Está prendida y cerca?")
-                    Hub.worker.execute {
+                    Hub.work {
                         val found = Hub.find(last.getString("name"))
                         if (found != null) act(found, action, mine)
                         else main.post { fail("${last.getString("name")} no contesta.") }
@@ -98,7 +98,7 @@ class QuickActivity : Activity() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
-        if (!MainActivity.open) Hub.releaseSoon()
+        if (!MainActivity.visible) Hub.releaseSoon()
         super.onDestroy()
     }
 }

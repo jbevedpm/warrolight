@@ -37,3 +37,10 @@ that updates the installed app, put `keystore.properties` (`storeFile`,
 
 `python3 tools/fake_board.py bike 80 "Joya Bike 03"` stands in for a board. The
 Android emulator finds it by itself.
+
+`tools/page_test.js` presses every control of the page in Chrome (needs Playwright):
+`node tools/page_test.js app/src/main/assets/index.html`.
+
+On an emulator without KVM the WebView dies at start on V8's snapshot checksum. On a
+userdebug image, turn that check off:
+`adb shell 'echo "webview --js-flags=--no-verify-snapshot-checksum" > /data/local/tmp/webview-command-line'`

@@ -46,6 +46,7 @@
             </intent-filter>
         </activity>
 
+        <receiver android:name=".LeaveReceiver" android:exported="false" />
         <receiver
             android:name=".JoyaWidget"
             android:exported="false"

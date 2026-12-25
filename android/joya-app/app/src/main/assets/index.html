@@ -4,7 +4,7 @@
 <title>Joya</title>
 <style>
 :root{--bg:#0c0c0c;--panel:#181818;--panel2:#242424;--fg:#ededed;--muted:#9c9c9c;--line:#303030;--accent:#f2f2f2;--accent-fg:#0c0c0c;--stage:#000}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,Roboto,sans-serif;padding:14px 16px 40px;-webkit-user-select:none;user-select:none}
 .wrap{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 [hidden]{display:none!important}
@@ -75,7 +75,7 @@ h1{font-size:22px;text-align:center;margin:0}
 
   <div id="board" class="wrap">
     <div class="stage"><canvas id="main" width="600" height="475"></canvas></div>
-    <div class="dim"><div class="lab"><span>Brillo</span><b id="lBri"></b></div><input type="range" id="bri" min="4" max="255" aria-label="Brillo"></div>
+    <div class="dim"><div class="lab"><span>Brillo</span><b id="lBri"></b></div><input type="range" id="bri" min="1" max="255" aria-label="Brillo"></div>
     <div class="dim"><div class="lab"><span>Efecto</span><b id="lEff"></b></div><div class="grid" id="effects"></div></div>
     <div class="dim"><div class="lab"><span>Paleta</span><b id="lPal"></b></div><div class="pals" id="pals"></div></div>
     <div class="dim"><div class="lab"><span>Velocidad</span><b id="lSpd"></b></div><input type="range" id="speed" min="25" max="300" aria-label="Velocidad"></div>
@@ -86,7 +86,7 @@ h1{font-size:22px;text-align:center;margin:0}
     </div>
     <details id="cfg"><summary>Ajustes de esta Joya</summary><div class="stack cfg">
       <div class="f"><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="Nombre"><button class="big alt" id="nmOk">Cambiar nombre</button></div>
-      <p class="hint">El nombre también es el nombre de su WiFi. Al cambiarlo, la Joya corta y hay que volver a conectarse.</p>
+      <p class="hint">El nombre también es el nombre de su WiFi. Al cambiarlo, la Joya corta y hay que volver a conectarse. Dejale "Joya" adelante para que aparezca al buscar.</p>
       <div id="tiraCfg" class="stack cfg">
         <button class="row" role="switch" id="shape"><span>Tiene forma de Joya 2D<small>Apagado: es una tira suelta</small></span><i class="sw"></i></button>
         <div class="f"><label for="leds">Cantidad de LEDs</label><input type="number" id="leds" min="1" max="300" inputmode="numeric"></div>
