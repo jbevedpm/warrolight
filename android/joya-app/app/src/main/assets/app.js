@@ -231,8 +231,9 @@ function slider(id, key, scale) {
 }
 slider('bri', 'bri', 1); slider('speed', 'speed', 1); slider('sbri', 'bri', 100);
 let holdTimer, holding = false;
-$('drop').onpointerdown = () => { ask('tick'); holding = false; holdTimer = setTimeout(() => { holding = true; ask('set', { key: 'drop', value: 'hold' }); }, 350); };
-$('drop').onpointerup = () => { clearTimeout(holdTimer); ask('set', { key: 'drop', value: holding ? 'release' : '' }); holding = false; };
+// Fires on touch down, to land on the beat; holding keeps them coming.
+$('drop').onpointerdown = () => { ask('tick'); ask('set', { key: 'drop', value: '' }); holding = false; holdTimer = setTimeout(() => { holding = true; ask('set', { key: 'drop', value: 'hold' }); }, 350); };
+$('drop').onpointerup = () => { clearTimeout(holdTimer); if (holding) ask('set', { key: 'drop', value: 'release' }); holding = false; };
 $('drop').onpointercancel = () => { clearTimeout(holdTimer); if (holding) ask('set', { key: 'drop', value: 'release' }); holding = false; };
 $('drop').oncontextmenu = (e) => e.preventDefault();
 
