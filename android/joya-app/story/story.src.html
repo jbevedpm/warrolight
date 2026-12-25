@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Joya app, story</title><style>
+@font-face{font-family:AB;src:url(@@AB@@)}@font-face{font-family:AS;font-weight:100 900;src:url(@@AS@@)}
+*{box-sizing:border-box;margin:0}html,body{background:#000;height:100%;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#050505;transform-origin:0 0}
+#stage>canvas{position:absolute;inset:0;width:1080px;height:1920px}
+.t{position:absolute;left:0;width:1080px;text-align:center;font-family:AB;color:#fff;line-height:.98;letter-spacing:-.02em;white-space:nowrap}
+.t span{display:inline-block;will-change:transform}
+.t.s{font-family:AS;font-weight:500;letter-spacing:-.01em}
+#phone{position:absolute;left:180px;top:0;width:744px;height:1560px;border-radius:92px;background:linear-gradient(145deg,#5a5a5a,#1b1b1b 22%,#0b0b0b 70%,#3c3c3c);padding:12px;box-shadow:0 60px 140px rgba(0,0,0,.8);transform-origin:50% 0}
+#scr{position:relative;width:720px;height:1536px;border-radius:80px;overflow:hidden;background:#0c0c0c}
+#scr iframe{position:absolute;left:0;top:66px;width:360px;height:735px;border:0;transform:scale(2);transform-origin:0 0}
+#bar{position:absolute;left:0;top:0;width:720px;height:66px;font:600 28px Roboto,AS;color:#ededed;padding:22px 56px}
+#cam{position:absolute;left:346px;top:20px;width:28px;height:28px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #1c1c1c}
+.dot{position:absolute;width:96px;height:96px;margin:-48px;border-radius:50%;background:rgba(150,150,150,.5);border:3px solid rgba(255,255,255,.85);opacity:0;box-shadow:0 0 30px rgba(0,0,0,.5)}
+.rip{position:absolute;width:96px;height:96px;margin:-48px;border-radius:50%;border:5px solid #fff;opacity:0}
+#wid{position:absolute;left:150px;top:0;width:780px;height:640px;border-radius:64px;background:#181818;padding:36px;box-shadow:0 50px 110px rgba(0,0,0,.35)}
+#wid .h{display:flex;gap:26px;align-items:center;height:104px}#wid .h svg{width:92px;fill:#f2f2f2}
+#wid b{font:700 44px/1.15 Roboto;color:#ededed;display:block}#wid small{font:400 34px/1.2 Roboto;color:#9c9c9c}
+#wid .g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+#wid .b{height:210px;border-radius:44px;background:#2a2a2a;display:grid;place-items:center}#wid .b svg{width:104px;fill:#ededed}#wid .b.on{background:#f2f2f2}#wid .b.on svg{fill:#0c0c0c}
+</style></head><body><div id="stage">
+<canvas id="bg" width="540" height="960"></canvas><canvas id="fx" width="1080" height="1920"></canvas>
+<div id="phone"><div id="scr"><div id="bar">21:30</div><iframe id="app"></iframe><div id="cam"></div><div class="rip" id="r1"></div><div class="dot" id="d1"></div></div></div>
+<div id="wid"><div class="h"><svg viewBox="218 70 150 118"><path d="@@GEM@@"/></svg><div><b>Joya Bike 03</b><small id="wst">Plasma</small></div></div><div class="g">
+<div class="b on"><svg viewBox="0 0 24 24"><path d="@@power@@"/></svg></div><div class="b"><svg viewBox="0 0 24 24"><path d="@@prev@@"/></svg></div><div class="b" id="wnext"><svg viewBox="0 0 24 24"><path d="@@next@@"/></svg></div>
+<div class="b"><svg viewBox="0 0 24 24"><path d="@@auto@@"/></svg></div><div class="b"><svg viewBox="0 0 24 24"><path d="@@minus@@"/></svg></div><div class="b"><svg viewBox="0 0 24 24"><path d="@@plus@@"/></svg></div></div><div class="rip" id="r2"></div><div class="dot" id="d2"></div></div>
+<div id="texts"></div><canvas id="top" width="1080" height="1920"></canvas><canvas id="gr" width="540" height="960" style="mix-blend-mode:overlay;opacity:.16"></canvas>
+</div>
+<script>const APP=@@APP@@, PTS=@@PTS@@;</script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),TAU=Math.PI*2;
+const cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,seg=(t,a,b)=>cl((t-a)/(b-a));
+const io=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,out=k=>1-(1-k)**4,inn=k=>k*k*k,back=k=>1+2.2*(k-1)**3+1.2*(k-1)**2;
+const key=(t,ks)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<ks[i][0]){const[a,v]=ks[i-1],[b,w,e]=ks[i];return mix(v,w,(e||io)((t-a)/(b-a)))}return ks[ks.length-1][1]};
+const D=20;
+// ---- the real app, on a clock of ours -----------------------------------
+let W,simT,J,done,EV;
+const board=o=>Object.assign({type:'board',kind:'bike',name:'Joya Bike 03',effect:0,pal:6,bri:255,speed:100,auto:0,power:1,map:1,shape:1,leds:300,join:1,ma:1000,max:300},o);
+const badge=()=>({type:'board',kind:'badge',name:'Joya Badge 12AB',effect:5,pal:6,bri:255,speed:100,auto:0,power:1,map:1,sync:1});
+const show=()=>({type:'show',kind:'show',name:'Joya grande',remote:true,bri:1,power:1,program:'Joya_BM23_music',programs:['Joya_BM23_art','Joya_BM23_music','Mix','aliveDots','rainbow','water-flood'],favorites:['Joya_BM23_art','Joya_BM23_music'],even:true});
+const KN=[{name:'Joya Bike 03',kind:'bike'},{name:'Joya Badge 12AB',kind:'badge'},{name:'Joya grande',kind:'show'}];
+const push=()=>W.onNative({event:'state',done:true,known:KN,wifi:true,joya:J&&JSON.parse(JSON.stringify(J))});
+const el=s=>W.document.querySelector(s);
+const swap=(j,y)=>{J=j;push();W.scrollTo(0,y||0)};
+const eff=n=>()=>el(`.eff:nth-child(${n+1})`).click();
+// [time, what]. Taps show the finger on `at` just before.
+const TAPS=[[4.0,'#near'],[6.5,'.eff:nth-child(4)'],[7.25,'.eff:nth-child(5)'],[8.0,'.eff:nth-child(3)'],[12.5,'#drop'],[13.0,'#drop'],[13.5,'#drop']];
+const WT=[15.5,16.0,16.5];const WN=[[0,'Sinelon'],[15.5,'Serendipity'],[16,'Sweep'],[16.5,'Bars']];
+const slideV=t=>key(t,[[8.55,255],[8.95,18],[9.45,255]]);
+function reset(){done=new Set();simT=0;J=null;W=$('app').contentWindow;W.location.reload}
+function events(t){const E=[[0,()=>push()],[4.0,()=>el('#near').click()],[4.85,()=>swap(board(),0)],[5.0,()=>W.scrollTo(0,0)],
+ [6.5,eff(3)],[7.25,eff(4)],[8.0,eff(2)],[9.75,()=>swap(badge(),0)],[11.5,()=>swap(show(),0)],[12.5,()=>el('#drop').onpointerdown()],[12.6,()=>el('#drop').onpointerup()],[14.3,()=>swap(board({effect:4}),0)],[15.5,()=>{J.effect=5;push()}],[16,()=>{J.effect=6;push()}],[16.5,()=>{J.effect=7;push()}],[17.4,()=>{J.effect=0;push()}]];
+ E.forEach(([a,f],i)=>{if(t>=a&&!done.has(i)){done.add(i);f()}});
+ if(t>=5.3&&t<9.7)W.scrollTo(0,key(t,[[5.35,0],[6.1,366],[8.1,366],[8.42,190]]));
+ if(t>8.55&&t<9.5){const s=el('#bri');s.value=slideV(t);J.bri=+s.value;s.oninput()}}
+function sim(t){while(simT<t-1e-6){simT=Math.min(t,simT+1/60);events(simT);W.__step(simT*1000)}}
+// ---- LEDs -----------------------------------------------------------------
+const GP=[[-.57,0],[.57,0],[.97,-.34],[0,-1.36],[-.97,-.34],[-.57,0]],GC=[0,70,102,185,268,300];
+const GEM=[...Array(300)].map((_,i)=>{let s=0;while(i>=GC[s+1])s++;const k=(i-GC[s])/(GC[s+1]-GC[s]);return[mix(GP[s][0],GP[s+1][0],k),mix(GP[s][1],GP[s+1][1],k)+.68]});
+const BM=[[37.5,8],[28.5,17],[46.5,17],[19.5,26],[37.5,26],[55.5,26],[10.5,37.5],[28.5,37.5],[46.5,37.5],[64.5,37.5],[19.5,48],[37.5,48],[55.5,48]].map(p=>[(p[0]-37.5)/38.66,(p[1]-29.6)/38.66]);
+const GEMO=GP.slice(0,5).map(p=>[p[0]*1.07,(p[1]+.62)*1.09+.06]);
+const lum=(c,f)=>c.map(v=>255*Math.pow(v/255,.5)*f);
+const small=document.createElement('canvas');small.width=270;small.height=480;const sc=small.getContext('2d');
+const fx=$('fx').getContext('2d'),bg=$('bg').getContext('2d'),top_=$('top').getContext('2d');
+let avg=[0,0,0],cx=540,cy=575;
+function leds(list,glow){ // [x,y,r,g,b,size]
+ sc.clearRect(0,0,270,480);sc.globalCompositeOperation='lighter';
+ avg=[0,0,0];
+ for(const[x,y,r,g,b,s]of list){avg[0]+=r;avg[1]+=g;avg[2]+=b;if(r+g+b<6)continue;const q=Math.max(1.4,s*.42);sc.fillStyle=`rgb(${r|0},${g|0},${b|0})`;sc.fillRect(x/4-q/2,y/4-q/2,q,q)}
+ avg=avg.map(v=>v/Math.max(1,list.length));
+ fx.save();fx.globalCompositeOperation='lighter';fx.imageSmoothingQuality='high';
+ for(const[b,a]of[[3,.95],[9,.8],[26,.75]]){fx.filter=`blur(${b*4}px)`;fx.globalAlpha=a*glow;fx.drawImage(small,0,0,1080,1920)}
+ fx.restore();
+ for(const[x,y,r,g,b,s]of list){const m=Math.max(r,g,b);fx.fillStyle=m<6?'rgba(70,70,70,.55)':`rgb(${Math.min(255,r+m*.18)|0},${Math.min(255,g+m*.18)|0},${Math.min(255,b+m*.18)|0})`;const q=m<6?s*.7:s;fx.beginPath();fx.arc(x,y,q/2,0,TAU);fx.fill()}}
+function gemPath(c,x,y,s){c.beginPath();GEMO.forEach((p,i)=>c[i?'lineTo':'moveTo'](x+p[0]*s,y+p[1]*s));c.closePath()}
+// ---- texts ------------------------------------------------------------------
+const TX=[
+ {l:['Prendé','tu Joya'],a:.75,b:2.75,x:0,y:0,s:138,in:'up',gem:1},
+ {l:['La app la','encuentra'],a:3.5,b:5.75,s:88,in:'zoom',gem:1},
+ {l:['Tocás','y cambia'],a:6.1,b:9.35,s:100,in:'left',gem:1},
+ {l:['Tu Badge'],a:9.8,b:11.3,y:285,s:132,in:'down'},
+ {l:['La Joya grande'],a:11.65,b:13.9,y:285,s:112,in:'right'},
+ {l:['Y sin','abrir la app'],a:14.6,b:17.0,s:92,in:'up',gem:1},
+ {l:['Pasala','Joya'],a:17.9,b:19.75,s:138,in:'zoom',gem:1},
+ {l:['Joya, app para Android'],a:18.4,b:19.75,y:1330,s:58,in:'up',c:'s'}];
+for(const T of TX){T.e=document.createElement('div');T.e.className='t '+(T.c||'');T.e.style.fontSize=T.s+'px';T.w=[];T.l.forEach((l,i)=>{const r=document.createElement('div');l.split(' ').forEach((w,k)=>{const s=document.createElement('span');s.textContent=w;if(k)r.append('\u00a0');r.append(s);T.w.push(s)});T.e.append(r)});$('texts').append(T.e)}
+function texts(t){for(const T of TX){const on=t>T.a-.02&&t<T.b+.4;T.e.style.display=on?'':'none';if(!on)continue;
+ const h=T.l.length*T.s*.98;T.e.style.top=(T.gem?cy+gs*.12-h/2+gs*.03:T.y)+'px';
+ T.w.forEach((w,i)=>{const k=out(seg(t,T.a+i*.09,T.a+i*.09+.5)),o=inn(seg(t,T.b+i*.03,T.b+.28+i*.03)),q=1-k;let x=0,y=0,z=1;
+  if(T.in=='up')y=q*90;if(T.in=='down')y=-q*90;if(T.in=='left')x=-q*160;if(T.in=='right')x=q*160;if(T.in=='zoom')z=1+q*.7;
+  y-=o*70;w.style.transform=`translate(${x}px,${y}px) scale(${z})`;w.style.opacity=k*(1-o);w.style.filter=(q>.01||o>.01)?`blur(${q*16+o*14}px)`:'none'})}}
+// ---- finger -------------------------------------------------------------------
+function finger(d,r,t,hits,last){ // hits [time,x,y]
+ let i=hits.findIndex(h=>t<h[0]+.28);if(i<0)i=hits.length-1;const h=hits[i],p=hits[i-1];
+ let x=h[1],y=h[2];if(p){const k=io(seg(t,Math.max(p[0]+.16,h[0]-.45),h[0]-.04));x=mix(p[1],x,k);y=mix(p[2],y,k)}else{const k=out(seg(t,h[0]-.6,h[0]-.05));y+=(1-k)*260;x+=(1-k)*80}
+ const vis=seg(t,hits[0][0]-.55,hits[0][0]-.35)*(1-seg(t,last,last+.2));
+ const near=Math.min(...hits.map(q=>t<q[0]?(q[0]-t)/.12:(t-q[0])/.22));
+ d.style.opacity=vis;d.style.left=x+'px';d.style.top=y+'px';d.style.transform=`scale(${mix(.72,1,cl(near))})`;
+ const L=hits.filter(q=>t>=q[0]).pop();if(L){const k=seg(t,L[0],L[0]+.45);r.style.left=L[1]+'px';r.style.top=L[2]+'px';r.style.opacity=(1-k)*.9*vis;r.style.transform=`scale(${1+out(k)*1.5})`}else r.style.opacity=0}
+const spot=s=>{const r=el(s).getBoundingClientRect();return[(r.left+r.width/2)*2,(r.top+r.height/2)*2+66]};
+// ---- one frame -----------------------------------------------------------------
+let gs=430;const memo={};
+const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+function render(t){sim(t);
+ const st=W.__get(),bri=st.bri/255;let L=st.L;if(L.length)memo.L=L.map(c=>[...c]);else if(t>9)L=memo.L||L;if(t<4.85)L=GEM.map((g,i)=>[0,1,2].map(k=>(.5+.5*Math.cos(TAU*(i/300-t*.16+[0,.33,.67][k])))**1.6*255*(.55+.45*Math.sin(TAU*i/100+t*2.2))));
+ // camera: close on the gem, back, in to the phone, away
+ gs=key(t,[[0,560],[2.8,520,x=>x],[3.6,452],[9.5,470,x=>x],[9.9,322],[11.2,338,x=>x],[14.2,470],[17.0,490,x=>x],[17.55,4200,inn],[17.56,430],[18.3,520,out],[20,560,x=>x]]);
+ cy=key(t,[[0,860],[2.8,850,x=>x],[3.6,610],[9.4,600],[9.9,680],[11.4,690],[14.2,600],[17.55,600],[17.56,800],[20,830,x=>x]]);
+ const sh=key(t,[[12.5,0],[12.52,1],[12.8,0],[13,0],[13.02,1],[13.3,0],[13.5,0],[13.52,1.6],[14.1,0]]);cx=540+Math.sin(t*91)*9*sh+Math.sin(t*.7)*6;cy+=Math.cos(t*83)*9*sh;
+ const white=t>=14.18&&t<17.55;
+ // points
+ const pts=[],mB=io(seg(t,9.45,9.95)),mJ=io(seg(t,11.25,11.95));
+ const ign=seg(t,.25,1.35),ig2=seg(t,17.7,18.5),off=1-seg(t,19.6,20);
+ if(t<11.95&&mJ<1){ // outline, folding into the badge
+  const isB=st.kind==='badge';
+  for(let i=0;i<300;i++){const b=i%13,g=GEM[i],q=BM[b];const d=mB>0?io(cl(mB*1.5-hash(i)*.5)):0;const x=mix(g[0],q[0]*1.0,d),y=mix(g[1],q[1],d);
+   let c=(isB||mJ>0?L[b]:L[i])||[0,0,0];c=lum(c,isB?1:bri**.85);const dup=i>=13&&mB>0&&mJ<=0;if(dup)c=c.map(v=>v*(1-mB)**1.5);
+   if(t<1.6){const h=ign*1.12-(i/300);const k=cl(h*14);c=c.map(v=>v*k);if(h>0&&h<.05)c=[255,255,255]}
+   if(t>4.85&&t<5.6){const h=(t-4.85)*1.7-Math.abs(g[0]);if(h>0&&h<.3)c=c.map(v=>mix(v,255,1-h/.3))}
+   if(mJ>0){if(i>=13&&mJ<.08)continue;const P=joya(t,(i*7)%PTS.length*1);const e=io(cl(mJ*1.4-hash(i+9)*.4));pts.push([mix(cx+x*gs,P[0],e),mix(cy+y*gs,P[1],e),...c,mix(i<13?34:12,5,e)]);continue}
+   if(mB>=1&&i>=13)continue;pts.push([cx+x*gs,cy+y*gs,...c,mix(gs/56,i<13?34:9,d)])}}
+ let ring=0;
+ if(t>=11.25&&t<14.6){const al=seg(t,11.5,12.0);const n=PTS.length;
+  for(let i=0;i<n;i++){const P=joya(t,i);if(al<1&&hash(i)>al)continue;const p=PTS[i];
+   const w=.5+.5*Math.sin(p[1]*5-t*5+p[3]*1.3),v=.5+.5*Math.sin(p[1]*9+t*3.1+p[3]*2.1);const hu=(p[1]*.28+t*.09+p[3]*.035);
+   const f=(.16+.84*w*w)*(.45+.55*v);let c=[0,1,2].map(k=>(.5+.5*Math.cos(TAU*(hu+[0,.33,.62][k])))**1.3*255*f);
+   for(const T0 of[12.5,13,13.5]){const u=t-T0;if(u<0||u>1.2)continue;const R=out(u/1.2)*1.12-.06,dd=Math.abs(p[4]-R);const k=Math.exp(-((dd/.07)**2))*(1-u/1.2)**.7*1.2;c=c.map(q=>mix(q,255,cl(k)))}
+   c=c.map(q=>q*(1-seg(t,14.18,14.55)));if(t<14.55)pts.push([P[0],P[1],...c,4.6])}}
+ if(t>=14.18&&t<20.01){for(let i=0;i<300;i++){const g=GEM[i];let c=lum(L[i]||[0,0,0],1);if(t>17.55){const h=ig2*1.12-i/300;c=c.map(v=>v*cl(h*14)*off);if(h>0&&h<.05)c=[255,255,255]}
+   pts.push([cx+g[0]*gs,cy+g[1]*gs,...c,Math.min(40,gs/50)])}}
+ // drawing
+ fx.clearRect(0,0,1080,1920);
+ if(white||t<11.25||t>=17.55){const a=white?1:1-seg(t,11.25,11.6);gemPath(fx,cx,cy+gs*.0,gs);fx.fillStyle=white?'#070707':`rgba(12,12,12,${.9*a})`;fx.fill();if(!white){fx.lineWidth=2;fx.strokeStyle=`rgba(255,255,255,${.16*a})`;fx.stroke()}
+  if(white){fx.save();fx.clip()}leds(pts,white?.8:mix(1,.45,mB));if(white)fx.restore()}else leds(pts,mix(.45,.72,mJ));
+ // background: takes the colour of the lights
+ if(white){const g=bg.createLinearGradient(0,0,540,960);const o=Math.sin(t*.9)*.12;g.addColorStop(0,'#ffffff');g.addColorStop(cl(.55+o),'#ececec');g.addColorStop(1,'#d2d2d2');bg.fillStyle=g;bg.fillRect(0,0,540,960)}
+ else{bg.fillStyle='#050505';bg.fillRect(0,0,540,960);const Y=(avg[0]+avg[1]+avg[2])/3,m=avg.map(v=>Math.min(255,mix(Y,v,.18)*.6)|0);const g=bg.createRadialGradient(cx/2,cy/2,40,cx/2,cy/2+60,620);g.addColorStop(0,`rgb(${m})`);g.addColorStop(.45,`rgb(${m.map(v=>v*.32|0)})`);g.addColorStop(1,'rgb(5,5,5)');bg.fillStyle=g;bg.fillRect(0,0,540,960);
+  const y=mix(880,700,seg(t,2.8,4));const f=bg.createLinearGradient(0,y,0,960);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'rgba(0,0,0,.75)');bg.fillStyle=f;bg.fillRect(0,0,540,960)}
+ // the Drop's ring leaves the Joya and takes the screen
+ top_.clearRect(0,0,1080,1920);const rr=seg(t,13.62,14.18);if(rr>0&&t<14.18){top_.beginPath();top_.arc(540,640,inn(rr)*1650,0,TAU);top_.fillStyle='#fff';top_.fill()}
+ if(t>=14.18&&t<14.4){}
+ // phone
+ const py=key(t,[[2.9,2050],[3.8,1010,out],[9.5,1000,x=>x],[9.9,1040],[14.0,1030,x=>x],[14.1,1030]]);
+ const z=key(t,[[5.4,1],[6.2,1.09],[9.4,1.1,x=>x],[9.9,1],[12.0,1],[12.5,1.05],[14,1.05]]);
+ const ry=key(t,[[3,-16],[4,0,out],[5.4,2],[6.2,-4],[9.4,4,x=>x],[9.65,18,inn],[9.95,0,out],[11.2,-3,x=>x],[11.45,-18,inn],[11.75,0,out],[14,3,x=>x]]);
+ $('phone').style.display=t>2.85&&t<14.18?'':'none';$('phone').style.transform=`translateY(${py}px) perspective(2200px) rotateY(${ry}deg) rotateX(${key(t,[[2.9,28],[3.9,4,out],[14,4]])}deg) scale(${z})`;
+ if(t>3&&t<14.2){let hits;if(t<5.2){memo.near=memo.near||(t>3.3&&t<3.98?spot('#near'):null)||memo.near;const s=memo.near||[360,700];finger($('d1'),$('r1'),t,[[4,...s]],4.45)}
+  else if(t>5.8&&t<9.8){const s=el('#bri').getBoundingClientRect(),v=slideV(t)/255,sx=(s.left+8+v*(s.width-16))*2,sy=(s.top+s.height/2)*2+66;
+   if(t<8.52)finger($('d1'),$('r1'),t,[[6.5,...spot('.eff:nth-child(4)')],[7.25,...spot('.eff:nth-child(5)')],[8,...spot('.eff:nth-child(3)')],[8.6,(s.right-8)*2,sy]],9.4);
+   else{$('d1').style.left=sx+'px';$('d1').style.top=sy+'px';$('d1').style.transform='scale(.72)';$('d1').style.opacity=1-seg(t,9.42,9.6);$('r1').style.opacity=0}}
+  else if(t>11.8){const s=spot('#drop');finger($('d1'),$('r1'),t,[[12.5,...s],[13,s[0]+30,s[1]+6],[13.5,s[0]-10,s[1]]],13.95)}else{$('d1').style.opacity=0;$('r1').style.opacity=0}}
+ // widget
+ $('wid').style.display=t>=14.18&&t<17.55?'':'none';if(t>=14.18){const k=back(seg(t,14.35,14.95)),o=inn(seg(t,16.95,17.4));$('wid').style.transform=`translateY(${mix(2050,1040,k)+o*1000}px) rotate(${mix(9,0,k)+Math.sin(t*1.3)*.7}deg)`;
+  $('wst').textContent=WN.filter(q=>t>=q[0]).pop()[1];finger($('d2'),$('r2'),t,WT.map(q=>[q,641,267]),16.8);const pr=Math.min(...WT.map(q=>Math.abs(t-q)));$('wnext').style.transform=`scale(${mix(.92,1,cl(pr/.12))})`}
+ texts(t);
+ const gr=$('gr').getContext('2d');const id=memo.id||(memo.id=[0,1,2].map(s=>{const d=gr.createImageData(540,960);let r=s*77+1;for(let i=0;i<d.data.length;i+=4){r=(r*1103515245+12345)&0x7fffffff;const v=(r>>16)&255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}return d}));gr.putImageData(id[Math.floor(t*12)%3],0,0);
+}
+function joya(t,i){const p=PTS[i],a=t*.55-6.1,c=Math.cos(a),s=Math.sin(a),x=p[0]*c-p[2]*s,z=p[0]*s+p[2]*c,k=1/(1+z*.16),S=key(t,[[11.2,1000],[11.7,980],[12.4,452],[14.2,520,x=>x]]);return[540+x*S*k+(cx-540),655+(p[1]+z*.13)*S*k]}
+window.renderAt=render;
+function boot(cb){const f=$('app');f.onload=()=>{reset();cb()};f.srcdoc=APP}
+window.ready=new Promise(r=>boot(()=>Promise.all([document.fonts.load('100px AB'),document.fonts.load('500 40px AS'),W.document.fonts.ready]).then(()=>{for(const k in memo)if(k!='id')delete memo[k];render(0);r()})));
+const q=new URLSearchParams(location.search);
+if(!q.has('clean')){const fit=()=>{const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform=`translate(${(innerWidth-1080*s)/2}px,${(innerHeight-1920*s)/2}px) scale(${s})`};onresize=fit;fit();
+ let t0,pause=false,at=0;const go=n=>{requestAnimationFrame(go);if(pause){t0=n-at*1000;return}t0=t0||n;at=(n-t0)/1000;if(at>=D){pause=true;boot(()=>{at=0;pause=false;t0=performance.now()});return}render(at)};
+ ready.then(()=>requestAnimationFrame(go));onkeydown=e=>{if(e.code=='Space')pause=!pause;if(e.key=='r')location.reload()}}
+</script></body></html>

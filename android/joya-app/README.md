@@ -4,6 +4,11 @@ One app for every Joya: badges, bikes, strips and the big Joya. It works out
 which one the phone is on and shows its controls. It also has two home screen
 widgets. It needs no new firmware.
 
+<a href="https://github.com/jbevedpm/warrolight/releases/download/joya-app-v0.4/joya-app-story.mp4"><img src="story/app.jpg" width="270" alt="The app next to a lit Joya. Click for the video"></a>
+
+**[Download the app](https://github.com/jbevedpm/warrolight/releases/download/joya-app-v0.4/joya-0.4.apk)** (Android 10 or later;
+[all versions](https://github.com/jbevedpm/warrolight/releases)). Open the file on the phone and allow the install when Android asks.
+
 | Joya | How it is found | How it is driven |
 | --- | --- | --- |
 | Badge | `GET /api/state` at the WiFi's gateway (192.168.4.1) | `/api/set` |
@@ -24,6 +29,7 @@ widgets. It needs no new firmware.
 
 - `app/src/main/java/org/joya/control/Joyas.kt`: the two protocols, no Android.
 - `Hub.kt`: finding, joining and remembering Joyas. `Widgets.kt`, `QuickActivity.kt`: widgets.
+- `story/`: the video and the still, and what draws them.
 - `app/src/main/assets/`: the screen (HTML). `sims.js` is built by `build_sims.py`
   from the `sim.js` of the badge and the strip; run it after changing either.
 
