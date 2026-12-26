@@ -7,7 +7,7 @@ widgets. It needs no new firmware.
 <a href="download/joya-app-story.mp4"><img src="story/app.jpg" width="270" alt="The app next to a lit Joya. Click for the video"></a>
 
 **[Download the app](https://github.com/jbevedpm/warrolight/raw/joya-app/android/joya-app/download/joya-0.4.apk)** (version 0.4, Android 10 or later). Open the file on the phone and allow the install when Android asks.
-Tested on an emulated Android 13, not yet on a phone with real boards.
+Tested on a phone with a real badge; bikes and the big Joya so far only on an emulated Android 13.
 
 | Joya | How it is found | How it is driven |
 | --- | --- | --- |
